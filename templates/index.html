@@ -2,36 +2,24 @@
 {% block title %}Dark Visuals — клиент визуалов для Fabric 1.21.4{% endblock %}
 {% block content %}
 
-<svg width="0" height="0" style="position:absolute" aria-hidden="true">
-  <filter id="wavyStroke" x="-20%" y="-20%" width="140%" height="140%">
-    <feTurbulence type="fractalNoise" baseFrequency="0.012 0.03" numOctaves="2" seed="4" result="noise">
-      <animate attributeName="seed" values="4;24;4" dur="10s" repeatCount="indefinite"></animate>
-    </feTurbulence>
-    <feDisplacementMap in="SourceGraphic" in2="noise" scale="7" xChannelSelector="R" yChannelSelector="G"></feDisplacementMap>
-  </filter>
-</svg>
-
-<div class="global-purple-glow"></div>
-
 <section class="hero section">
   <div class="hero-badge reveal">Fabric 1.21.4 &middot; Клиент визуалов</div>
-  <h1 class="reveal text-glow">DARK<span class="accent">VISUALS</span></h1>
+  <h1 class="reveal">Dark <span class="accent">Visuals</span></h1>
   <p class="hero-sub reveal">
-    Улучшает твою реакцию в PvP и добавляет крутые визуальные эффекты,
-    не ломая производительность сервера. Нажми <kbd>Right Shift</kbd> — и всё меню перед тобой.
+    Улучшает реакцию в PvP и добавляет визуальные эффекты без потери FPS.
+    Меню открывается по нажатию <kbd>Right Shift</kbd>.
   </p>
   <div class="hero-actions reveal">
-    <a href="{{ launcher_url }}" class="btn btn-glow" target="_blank" rel="noopener">⬇ Скачать лаунчер</a>
+    <a href="{{ launcher_url }}" class="btn btn-primary" target="_blank" rel="noopener">Скачать лаунчер</a>
     {% if user %}
-      <a href="{{ url_for('profile') }}" class="btn btn-outline">Перейти в профиль</a>
+      <a href="{{ url_for('profile') }}" class="btn btn-outline">Профиль</a>
     {% else %}
       <a href="{{ url_for('register') }}" class="btn btn-outline">Начать бесплатно</a>
     {% endif %}
-    <a href="#showcase" class="btn btn-outline">Смотреть интерфейс</a>
+    <a href="#showcase" class="btn btn-outline">Интерфейс</a>
   </div>
 
-  <div class="hero-shot tilt-3d reveal" id="hero-shot">
-    <div class="glass-overlay"></div>
+  <div class="hero-shot reveal" id="hero-shot">
     <img src="{{ url_for('static', filename='img/menu.png') }}"
          alt="Интерфейс Dark Visuals" loading="eager">
     <div class="shot-caption"><kbd>Right Shift</kbd> — открыть меню визуалов</div>
@@ -43,61 +31,33 @@
   </div>
 </section>
 
-<!-- Статистика -->
 <section class="dv-stats reveal">
   <div class="dv-stats-inner">
-    <div class="spotlight-card dv-stat">
-      <div class="dv-stat-number" data-count="10000">0</div>
+    <div class="dv-stat">
+      <div class="dv-stat-val"><span class="dv-stat-number" data-count="10000">0</span></div>
       <div class="dv-stat-label">FPS в бою</div>
     </div>
-    <div class="spotlight-card dv-stat">
-      <div class="dv-stat-number" data-count="40">0</div>
+    <div class="dv-stat">
+      <div class="dv-stat-val"><span class="dv-stat-number" data-count="40">0</span></div>
       <div class="dv-stat-label">модулей</div>
     </div>
-    <div class="spotlight-card dv-stat">
-      <div class="dv-stat-number" data-count="30">0</div>
+    <div class="dv-stat">
+      <div class="dv-stat-val"><span class="dv-stat-number" data-count="30">0</span></div>
       <div class="dv-stat-label">эффектов</div>
     </div>
-    <div class="spotlight-card dv-stat">
-      <div class="dv-stat-number" data-count="99">0</div>
-      <div class="dv-stat-suffix">%</div>
+    <div class="dv-stat">
+      <div class="dv-stat-val">
+        <span class="dv-stat-number" data-count="99">0</span>
+        <span class="dv-stat-suffix">%</span>
+      </div>
       <div class="dv-stat-label">аптайм</div>
     </div>
   </div>
 </section>
 
-<style>
-.release-counter {
-  display: inline-flex;
-  align-items: center;
-  gap: 14px;
-  margin: 30px auto 0;
-  padding: 14px 28px;
-  border-radius: 20px;
-  background: rgba(255, 255, 255, 0.04);
-  border: 1px solid rgba(168, 85, 247, 0.25);
-  box-shadow: 0 0 25px rgba(124, 58, 237, 0.15);
-}
-.release-counter-label {
-  font-family: 'JetBrains Mono', monospace;
-  font-size: 13px;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 1.5px;
-  color: var(--text-dim);
-}
-.release-counter-value {
-  font-size: 26px;
-  font-weight: 900;
-  background: linear-gradient(135deg, #e9d5ff, var(--purple-light), var(--purple));
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-}
-</style>
-
 <script>
 (function () {
-  var releaseDate = new Date(Date.UTC(2026, 7, 12, 0, 0, 0)); // 12 августа 2026
+  var releaseDate = new Date(Date.UTC(2026, 7, 12, 0, 0, 0));
   var labelEl = document.getElementById('releaseLabel');
   var valueEl = document.getElementById('releaseValue');
   if (!labelEl || !valueEl) return;
@@ -119,7 +79,7 @@
       valueEl.textContent = diffDays + ' ' + pluralDays(diffDays);
     } else {
       var sinceDays = Math.floor(Math.abs(diffMs) / (1000 * 60 * 60 * 24));
-      labelEl.textContent = 'Дней с релиза';
+      labelEl.textContent = 'С релиза';
       valueEl.textContent = sinceDays + ' ' + pluralDays(sinceDays);
     }
   }
@@ -129,86 +89,58 @@
 })();
 </script>
 
-<!-- Бегущая строка с модулями -->
-<div class="dv-marquee" aria-hidden="true">
-  <div class="dv-marquee-track">
-    <span class="dv-marquee-item">PvP Ассистент</span>
-    <span class="dv-marquee-item">ChinaHat</span>
-    <span class="dv-marquee-item">JumpCircle</span>
-    <span class="dv-marquee-item">Snow Trails</span>
-    <span class="dv-marquee-item">Fullbright</span>
-    <span class="dv-marquee-item">Target ESP</span>
-    <span class="dv-marquee-item">Custom Hitbox</span>
-    <span class="dv-marquee-item">HUD</span>
-    <span class="dv-marquee-item">NoRender</span>
-    <span class="dv-marquee-item">Fabric 1.21.4</span>
-    <span class="dv-marquee-item">Right Shift</span>
-    <span class="dv-marquee-item">PvP Ассистент</span>
-    <span class="dv-marquee-item">ChinaHat</span>
-    <span class="dv-marquee-item">JumpCircle</span>
-    <span class="dv-marquee-item">Snow Trails</span>
-    <span class="dv-marquee-item">Fullbright</span>
-    <span class="dv-marquee-item">Target ESP</span>
-    <span class="dv-marquee-item">Custom Hitbox</span>
-    <span class="dv-marquee-item">HUD</span>
-    <span class="dv-marquee-item">NoRender</span>
-    <span class="dv-marquee-item">Fabric 1.21.4</span>
-    <span class="dv-marquee-item">Right Shift</span>
-  </div>
-</div>
-
 <section id="features" class="section">
-  <div class="section-head reveal">
-    <span class="section-tag">// Возможности</span>
-    <h2>Всё, что нужно для красивого PvP</h2>
+  <div class="section-head center reveal">
+    <span class="section-tag">Возможности</span>
+    <h2>Всё нужное для PvP</h2>
   </div>
   <div class="features">
-    <div class="spotlight-card feature-card tilt-3d reveal">
+    <div class="feature-card reveal">
       <div class="feature-icon">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
           <path d="M14.5 3l6.5 6.5-2 2-1-1-8 8-3 1 1-3 8-8-1-1z"/><path d="M3 21l3-1"/>
         </svg>
       </div>
       <h3>PvP-ассистент</h3>
-      <p>Подсказки по таймингу удара, отображение крит-урона и полезные визуальные индикаторы во время боя.</p>
+      <p>Подсказки по таймингу удара, отображение крит-урона и индикаторы во время боя.</p>
     </div>
-    <div class="spotlight-card feature-card tilt-3d reveal" style="transition-delay: 0.1s;">
+    <div class="feature-card reveal">
       <div class="feature-icon">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
           <path d="M12 3l1.8 4.6L18 9.5l-4.2 1.9L12 16l-1.8-4.6L6 9.5l4.2-1.9L12 3z"/><path d="M19 14l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8.8-2z"/>
         </svg>
       </div>
       <h3>Визуальные эффекты</h3>
-      <p>ChinaHat, JumpCircle, Snow, трейлы и подсветка попаданий — бои эффектнее без падения FPS.</p>
+      <p>ChinaHat, JumpCircle, Snow, трейлы и подсветка попаданий без просадок FPS.</p>
     </div>
-    <div class="spotlight-card feature-card tilt-3d reveal" style="transition-delay: 0.2s;">
+    <div class="feature-card reveal">
       <div class="feature-icon">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
           <path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6l7-3z"/>
         </svg>
       </div>
       <h3>Безопасность</h3>
-      <p>Не использует читерские механики (авто-клик, kill-aura) — только честные визуальные улучшения.</p>
+      <p>Никаких читерских механик — только честные визуальные улучшения клиента.</p>
     </div>
-    <div class="spotlight-card feature-card tilt-3d reveal" style="transition-delay: 0.3s;">
+    <div class="feature-card reveal">
       <div class="feature-icon">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
           <rect x="3" y="4" width="18" height="14" rx="2"/><path d="M8 21h8M12 18v3"/>
         </svg>
       </div>
       <h3>Удобное меню</h3>
-      <p>Полноценный интерфейс на правый Shift: поиск, категории, тумблеры и тонкая настройка каждого модуля.</p>
+      <p>Интерфейс на правый Shift: поиск, категории и точная настройка каждого модуля.</p>
     </div>
   </div>
 </section>
 
 <section id="showcase" class="section">
-  <div class="section-head reveal">
-    <span class="section-tag">// Интерфейс</span>
+  <div class="section-head center reveal">
+    <span class="section-tag">Интерфейс</span>
     <h2>Меню визуалов</h2>
-    <p class="section-sub">Всё собрано в одном месте. Никаких команд в чат, только удобный UI.</p>
+    <p class="section-sub">Всё собрано в одном окне. Никаких команд в чат, только понятный UI.</p>
   </div>
-  <div class="showcase-shot tilt-3d reveal">
+  <div class="showcase-shot reveal">
     <img src="{{ url_for('static', filename='img/menu.png') }}"
          alt="Полное меню Dark Visuals" loading="lazy">
   </div>
@@ -220,25 +152,29 @@
 </section>
 
 <section id="pricing" class="section">
-  <div class="section-head reveal">
-    <span class="section-tag">// Цены</span>
+  <div class="section-head center reveal">
+    <span class="section-tag">Тарифы</span>
     <h2>Выбери свой план</h2>
   </div>
   <div class="pricing">
     {% for key, plan in plans.items() %}
-      <div class="spotlight-card plan-card tilt-3d reveal {% if key == '120' %}highlight{% endif %}">
-        {% if key == '120' %}<span class="badge">Популярно</span>{% endif %}
-        <h3>{{ plan.name }}</h3>
-        <div class="price">{{ plan.price }}</div>
-        <ul class="plan-perks">
-          {% for feature in plan.features %}
-          <li>{{ feature }}</li>
-          {% endfor %}
-        </ul>
+      <div class="plan-card reveal {% if key == '120' %}highlight{% endif %}">
+        <div>
+          <div class="plan-card-head">
+            <h3>{{ plan.name }}</h3>
+            {% if key == '120' %}<span class="badge">Популярно</span>{% endif %}
+          </div>
+          <div class="price">{{ plan.price }}</div>
+          <ul class="plan-perks">
+            {% for feature in plan.features %}
+            <li>{{ feature }}</li>
+            {% endfor %}
+          </ul>
+        </div>
         {% if user %}
-          <a href="{{ url_for('buy', plan_key=key) }}" class="btn {% if key == '120' %}btn-glow{% else %}btn-outline{% endif %} full">Купить</a>
+          <a href="{{ url_for('buy', plan_key=key) }}" class="btn {% if key == '120' %}btn-primary{% else %}btn-outline{% endif %} full">Купить</a>
         {% else %}
-          <a href="{{ url_for('register') }}" class="btn {% if key == '120' %}btn-glow{% else %}btn-outline{% endif %} full">Купить</a>
+          <a href="{{ url_for('register') }}" class="btn {% if key == '120' %}btn-primary{% else %}btn-outline{% endif %} full">Купить</a>
         {% endif %}
       </div>
     {% endfor %}
@@ -246,32 +182,26 @@
 </section>
 
 <section id="trusted" class="section">
-  <div class="section-head reveal">
-    <span class="section-tag">// Команда</span>
+  <div class="section-head center reveal">
+    <span class="section-tag">Команда</span>
     <h2>Проекту доверяют</h2>
-    <p class="section-sub">Команда и ключевые участники Dark Visuals</p>
+    <p class="section-sub">Ключевые участники Dark Visuals</p>
   </div>
   <div class="trusted-grid reveal">
-    <div class="spotlight-card trusted-card tilt-3d">
-      <div class="avatar-wrapper avatar-accent">
-        <img src="{{ url_for('static', filename='img/MrDarko.png') }}" alt="MrDarko" class="trusted-avatar">
-      </div>
+    <div class="trusted-card">
+      <img src="{{ url_for('static', filename='img/MrDarko.png') }}" alt="MrDarko" class="trusted-avatar">
       <h3>MrDarko</h3>
-      <span class="trusted-role role-creator">создатель</span>
+      <span class="trusted-role">Создатель</span>
     </div>
-    <div class="spotlight-card trusted-card tilt-3d">
-      <div class="avatar-wrapper avatar-blue">
-        <img src="{{ url_for('static', filename='img/Meow.png') }}" alt="Meow" class="trusted-avatar">
-      </div>
+    <div class="trusted-card">
+      <img src="{{ url_for('static', filename='img/Meow.png') }}" alt="Meow" class="trusted-avatar">
       <h3>Meow</h3>
-      <span class="trusted-role role-tester">Тестер</span>
+      <span class="trusted-role">Тестер</span>
     </div>
-    <div class="spotlight-card trusted-card tilt-3d">
-      <div class="avatar-wrapper avatar-pink">
-        <img src="{{ url_for('static', filename='img/PipaKiva.png') }}" alt="PipaKiva" class="trusted-avatar">
-      </div>
+    <div class="trusted-card">
+      <img src="{{ url_for('static', filename='img/PipaKiva.png') }}" alt="PipaKiva" class="trusted-avatar">
       <h3>PipaKiva</h3>
-      <span class="trusted-role role-tortik">Тортик</span>
+      <span class="trusted-role">Тортик</span>
     </div>
   </div>
 </section>

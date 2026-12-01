@@ -9,7 +9,7 @@
 <meta name="keywords" content="dark visuals, майнкрафт клиент, minecraft 1.21.4, визуальные эффекты, fabric мод, PvP клиент, скачать dark visuals">
 <meta name="robots" content="index, follow">
 <meta name="author" content="Dark Visuals">
-<meta name="theme-color" content="#8A2BE2">
+<meta name="theme-color" content="#09090b">
 
 <!-- Open Graph (соцсети: Telegram, Discord, VK) -->
 <meta property="og:type" content="website">
@@ -28,7 +28,7 @@
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <script src="{{ url_for('static', filename='js/lucide.min.js') }}?v={{ STATIC_VERSION }}" defer></script>
 <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}?v={{ STATIC_VERSION }}">
 <link rel="stylesheet" href="{{ url_for('static', filename='css/tailwind.css') }}?v={{ STATIC_VERSION }}">
@@ -47,89 +47,49 @@
 }
 </script>
 </head>
-<body class="min-h-screen bg-[#050505] text-white">
+<body>
 
-<!-- Живой космос на фоне -->
-<div class="dv-cosmos" aria-hidden="true">
-  <div class="dv-stars s1"></div>
-  <div class="dv-stars s2"></div>
-  <div class="dv-nebula"></div>
-  <div class="dv-shooting c1"></div>
-  <div class="dv-shooting c2"></div>
-  <div class="dv-shooting c3"></div>
-</div>
-
-<!-- Фиолетовая сетка (клетки) на фоне: плоская + перспективный «пол» -->
-<div class="dv-grid-bg" aria-hidden="true">
-  <div class="dv-grid-flat"></div>
-  <div class="dv-grid-floor"></div>
-  <div class="dv-grid-horizon"></div>
-</div>
-
-<!-- Плавающие светящиеся частицы -->
-<div class="dv-particles" aria-hidden="true">
-  <span style="left:6%;  animation-duration:16s; animation-delay:0s;   width:4px; height:4px;"></span>
-  <span style="left:16%; animation-duration:21s; animation-delay:4s;   width:3px; height:3px;"></span>
-  <span style="left:27%; animation-duration:18s; animation-delay:9s;   width:5px; height:5px;"></span>
-  <span style="left:38%; animation-duration:24s; animation-delay:2s;   width:3px; height:3px;"></span>
-  <span style="left:49%; animation-duration:17s; animation-delay:11s;  width:4px; height:4px;"></span>
-  <span style="left:60%; animation-duration:22s; animation-delay:6s;   width:3px; height:3px;"></span>
-  <span style="left:71%; animation-duration:19s; animation-delay:13s;  width:5px; height:5px;"></span>
-  <span style="left:82%; animation-duration:23s; animation-delay:3s;   width:4px; height:4px;"></span>
-  <span style="left:91%; animation-duration:15s; animation-delay:8s;   width:3px; height:3px;"></span>
-</div>
-
-<!-- Мягкое свечение, следующее за курсором -->
-<div class="dv-cursor-glow" aria-hidden="true"></div>
-
-<nav class="fixed top-0 left-0 right-0 z-50 px-6 py-6">
-  <div class="max-w-7xl mx-auto flex items-center justify-between bg-black/40 backdrop-blur-xl border border-white/10 rounded-[2rem] px-8 py-4">
-    <div class="flex items-center gap-3">
-      <a href="{{ url_for('index') }}" class="flex items-center gap-3 group">
-        {% if request.path != '/admin' %}
-        <div class="w-10 h-10 rounded-xl overflow-hidden shadow-[0_0_15px_rgba(168,85,247,0.5)] transition-transform duration-300 group-hover:scale-110 group-hover:rotate-6">
-          <img src="{{ url_for('static', filename='img/logo.png') }}" alt="Dark Visuals" class="w-full h-full object-cover">
-        </div>
-        {% endif %}
-        <span class="text-xl font-black tracking-tight dv-brand-anim">DARK VISUALS</span>
-      </a>
-      <span class="dv-status-pill" title="Сервер работает">
-        <span class="dv-pulse-dot"></span> ONLINE
+<nav class="dv-nav">
+  <div class="dv-nav-inner">
+    <a href="{{ url_for('index') }}" class="dv-brand">
+      {% if request.path != '/admin' %}
+      <span class="dv-brand-logo">
+        <img src="{{ url_for('static', filename='img/logo.png') }}" alt="Dark Visuals">
       </span>
+      {% endif %}
+      <span>Dark Visuals</span>
+    </a>
+
+    <div class="dv-nav-links">
+      <a href="{{ url_for('index') }}#features" class="dv-nav-link">Функции</a>
+      <a href="{{ url_for('index') }}#showcase" class="dv-nav-link">Интерфейс</a>
+      <a href="{{ url_for('index') }}#pricing" class="dv-nav-link">Тарифы</a>
     </div>
 
-    <div class="hidden md:flex items-center gap-8">
-      <a href="{{ url_for('index') }}#features" class="text-sm font-medium text-neutral-400 hover:text-purple-400 transition-colors">Функции</a>
-      <a href="{{ url_for('index') }}#showcase" class="text-sm font-medium text-neutral-400 hover:text-purple-400 transition-colors">Интерфейс</a>
-      <a href="{{ url_for('index') }}#pricing" class="text-sm font-medium text-neutral-400 hover:text-purple-400 transition-colors">Прайс-лист</a>
+    <div class="dv-nav-desktop-cta">
+      {% if user %}
+        <a href="{{ url_for('profile') }}" class="dv-nav-cta dv-nav-cta-primary">Профиль</a>
+      {% else %}
+        <a href="{{ url_for('login') }}" class="dv-nav-cta dv-nav-cta-ghost">Войти</a>
+      {% endif %}
     </div>
 
-    {% if user %}
-      <a href="{{ url_for('profile') }}" class="hidden md:block px-6 py-2 rounded-full purple-gradient text-sm font-semibold hover:shadow-[0_0_20px_rgba(168,85,247,0.5)] transition-all">
-        Профиль
-      </a>
-    {% else %}
-      <a href="{{ url_for('login') }}" class="hidden md:block px-6 py-2 rounded-full bg-white/5 border border-white/10 text-sm font-semibold hover:bg-white/10 transition-colors">
-        Войти
-      </a>
-    {% endif %}
-
-    <button id="menuBtn" class="md:hidden text-white">
-      <i data-lucide="menu" id="menuIconOpen" class="w-6 h-6"></i>
-      <i data-lucide="x" id="menuIconClose" class="w-6 h-6 hidden"></i>
+    <button id="menuBtn" class="dv-menu-btn" aria-label="Меню">
+      <i data-lucide="menu" id="menuIconOpen" class="w-5 h-5"></i>
+      <i data-lucide="x" id="menuIconClose" class="w-5 h-5 hidden"></i>
     </button>
   </div>
 
-  <div id="mobileMenu" class="mobile-menu hidden absolute top-24 left-6 right-6 bg-neutral-900 border border-white/10 rounded-3xl p-6 flex-col gap-4 md:hidden">
-    <a href="{{ url_for('index') }}#features" class="text-lg font-medium">Функции</a>
-    <a href="{{ url_for('index') }}#showcase" class="text-lg font-medium">Интерфейс</a>
-    <a href="{{ url_for('index') }}#pricing" class="text-lg font-medium">Прайс-лист</a>
+  <div id="mobileMenu" class="dv-mobile-menu hidden">
+    <a href="{{ url_for('index') }}#features">Функции</a>
+    <a href="{{ url_for('index') }}#showcase">Интерфейс</a>
+    <a href="{{ url_for('index') }}#pricing">Тарифы</a>
     {% if user %}
-      <a href="{{ url_for('profile') }}" class="w-full text-center py-4 rounded-2xl purple-gradient font-bold">Профиль</a>
-      <a href="{{ url_for('logout') }}" class="w-full text-center py-3 rounded-2xl bg-white/5 border border-white/10 font-bold">Выйти</a>
+      <a href="{{ url_for('profile') }}">Профиль</a>
+      <a href="{{ url_for('logout') }}">Выйти</a>
     {% else %}
-      <a href="{{ url_for('register') }}" class="w-full text-center py-4 rounded-2xl purple-gradient font-bold">Регистрация</a>
-      <a href="{{ url_for('login') }}" class="w-full text-center py-3 rounded-2xl bg-white/5 border border-white/10 font-bold">Войти</a>
+      <a href="{{ url_for('register') }}">Регистрация</a>
+      <a href="{{ url_for('login') }}">Войти</a>
     {% endif %}
   </div>
 </nav>
@@ -149,36 +109,35 @@
 </main>
 
 <footer class="dv-footer">
-  <div class="dv-footer-bg"></div>
-  <div class="max-w-7xl mx-auto relative z-10">
+  <div class="dv-footer-inner">
     <div class="dv-footer-grid">
-      <div class="dv-footer-brand-col">
-        <div class="flex items-center gap-3">
-          <div class="w-10 h-10 rounded-xl overflow-hidden shadow-[0_0_20px_rgba(168,85,247,0.5)]">
-            <img src="{{ url_for('static', filename='img/logo.png') }}" alt="" class="w-full h-full object-cover">
-          </div>
-          <span class="text-xl font-bold tracking-tight text-glow">DARK VISUALS</span>
-        </div>
-        <p class="dv-footer-desc">Клиент визуалов для Fabric 1.21.4. Меню — <kbd class="dv-kbd">Right Shift</kbd></p>
+      <div>
+        <a href="{{ url_for('index') }}" class="dv-brand">
+          <span class="dv-brand-logo">
+            <img src="{{ url_for('static', filename='img/logo.png') }}" alt="">
+          </span>
+          <span>Dark Visuals</span>
+        </a>
+        <p class="dv-footer-desc">Клиент визуалов для Fabric 1.21.4. Меню открывается на <kbd class="dv-kbd">Right Shift</kbd>.</p>
       </div>
 
-      <div class="dv-footer-links-col">
+      <div>
         <h4 class="dv-footer-heading">Навигация</h4>
         <a href="{{ url_for('index') }}#features" class="dv-footer-link">Возможности</a>
         <a href="{{ url_for('index') }}#showcase" class="dv-footer-link">Интерфейс</a>
-        <a href="{{ url_for('index') }}#pricing" class="dv-footer-link">Прайс-лист</a>
+        <a href="{{ url_for('index') }}#pricing" class="dv-footer-link">Тарифы</a>
         <a href="{{ url_for('index') }}#trusted" class="dv-footer-link">Команда</a>
       </div>
 
-      <div class="dv-footer-links-col">
-        <h4 class="dv-footer-heading">Поддержка</h4>
-        <a href="{{ url_for('profile') }}" class="dv-footer-link">Мой профиль</a>
+      <div>
+        <h4 class="dv-footer-heading">Аккаунт</h4>
+        <a href="{{ url_for('profile') }}" class="dv-footer-link">Профиль</a>
         <a href="{{ url_for('login') }}" class="dv-footer-link">Вход</a>
         <a href="{{ url_for('register') }}" class="dv-footer-link">Регистрация</a>
       </div>
 
-      <div class="dv-footer-social-col">
-        <h4 class="dv-footer-heading">Мы на связи</h4>
+      <div>
+        <h4 class="dv-footer-heading">Ссылки</h4>
         <div class="dv-social-row">
           <a href="#" class="dv-social-btn" title="Telegram"><i data-lucide="send"></i></a>
           <a href="#" class="dv-social-btn" title="Discord"><i data-lucide="message-circle"></i></a>
@@ -190,10 +149,7 @@
 
     <div class="dv-footer-bottom">
       <span>&copy; 2026 Dark Visuals</span>
-      <span class="dv-footer-live">
-        <span class="dv-pulse-dot"></span> Все системы в норме
-      </span>
-      <span class="flex items-center gap-2">Сделано для <span class="dv-version-badge">Fabric 1.21.4</span></span>
+      <span class="dv-version-badge">Fabric 1.21.4</span>
     </div>
   </div>
 </footer>

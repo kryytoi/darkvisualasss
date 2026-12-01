@@ -2,44 +2,39 @@
 {% block title %}Оплата — Dark Visuals{% endblock %}
 {% block content %}
 
-<section class="relative min-h-screen flex items-center justify-center px-6 pt-32 pb-20 overflow-hidden">
-  <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[700px] h-[500px] bg-purple-600/15 blur-[130px] rounded-full pointer-events-none"></div>
-
-  <div class="reveal-scale in w-full max-w-3xl relative bg-neutral-900/40 backdrop-blur-xl border border-white/10 rounded-[2.5rem] overflow-hidden flex flex-col md:flex-row">
+<section class="dv-page-center">
+  <div class="dv-card dv-card-md flex flex-col md:flex-row overflow-hidden" style="padding:0;">
     {% if plan.image %}
-    <div class="md:w-2/5 w-full h-56 md:h-auto">
+    <div class="md:w-2/5 w-full h-52 md:h-auto border-b md:border-b-0 md:border-r border-white/10">
       <img src="{{ url_for('static', filename=plan.image) }}" alt="{{ plan.name }}" class="w-full h-full object-cover">
     </div>
     {% endif %}
 
-    <div class="flex-1 p-8 md:p-10 text-center md:text-left">
-      <h2 class="text-3xl font-black mb-2">{{ plan.name }}</h2>
-      <div class="text-2xl font-bold text-purple-400 mb-4">
-        {% if plan.features %}{{ plan.features[0] }}{% endif %}
+    <div class="flex-1 p-6 md:p-8">
+      <h2 class="text-2xl font-bold mb-1">{{ plan.name }}</h2>
+      {% if plan.features %}
+      <div class="text-sm text-neutral-400 mb-4">{{ plan.features[0] }}</div>
+      {% endif %}
+
+      <div class="mb-4 flex items-baseline gap-3">
+        <span id="promoPriceOld" class="hidden text-base text-neutral-500 line-through">{{ plan.price }}</span>
+        <span id="promoPriceNew" class="text-3xl font-bold">{{ plan.price }}</span>
+        <span id="promoBadge" class="hidden badge"></span>
       </div>
 
-      <!-- Цена: меняется при активации промокода -->
-      <div class="mb-4 flex items-baseline gap-3 justify-center md:justify-start">
-        <span id="promoPriceOld" class="hidden text-lg text-neutral-500 line-through">{{ plan.price }}</span>
-        <span id="promoPriceNew" class="text-3xl font-black">{{ plan.price }}</span>
-        <span id="promoBadge" class="hidden px-3 py-1 rounded-full bg-purple-500/20 border border-purple-400/40 text-purple-300 text-sm font-bold"></span>
-      </div>
-
-      <p class="text-neutral-400 leading-relaxed mb-6">
+      <p class="text-sm text-neutral-400 leading-relaxed mb-6">
         Переведи <span id="promoSum" class="text-white font-semibold">{{ plan.price }}</span> удобным способом и напиши администратору свой логин
-        <span class="text-purple-400 font-bold">{{ user["username"] }}</span> для активации.
+        <span class="text-purple-400 font-semibold">{{ user["username"] }}</span> для активации.
       </p>
 
-      <!-- Промокод -->
-      <div class="mb-8 rounded-2xl bg-white/5 border border-white/10 p-4">
-        <label for="promoInput" class="block text-sm font-semibold text-neutral-300 mb-2">
+      <div class="mb-6 rounded-lg bg-black/30 border border-white/10 p-4">
+        <label for="promoInput" class="dv-label">
           <i data-lucide="ticket" class="w-4 h-4 inline-block align-[-2px]"></i> Промокод
         </label>
         <div class="flex gap-2">
           <input id="promoInput" type="text" maxlength="64" placeholder="Введите промокод" autocomplete="off"
-                 class="flex-1 min-w-0 px-4 py-3 rounded-xl bg-neutral-900/70 border border-white/10 text-white placeholder-neutral-500 focus:outline-none focus:border-purple-400/60 uppercase tracking-wider">
-          <button type="button" id="promoApplyBtn"
-                  class="px-5 py-3 rounded-xl bg-neutral-800 border border-white/10 font-bold hover:bg-neutral-700 transition-colors whitespace-nowrap">
+                 class="dv-input flex-1 uppercase tracking-wider">
+          <button type="button" id="promoApplyBtn" class="btn btn-outline whitespace-nowrap">
             Применить
           </button>
         </div>
@@ -47,21 +42,20 @@
         <div id="promoHint" class="hidden text-xs text-neutral-400 mt-2"></div>
       </div>
 
-      <div class="flex flex-col gap-4">
-        <a href="{{ telegram_url }}" target="_blank" rel="noopener"
-           class="glow-btn block w-full px-6 py-4 rounded-2xl purple-gradient font-bold text-lg transition-all flex items-center justify-center gap-2">
-          <i data-lucide="send" class="w-5 h-5"></i> Оплата через Telegram
+      <div class="flex flex-col gap-3">
+        <a href="{{ telegram_url }}" target="_blank" rel="noopener" class="btn btn-primary full">
+          <i data-lucide="send" class="w-4 h-4"></i> Оплата через Telegram
         </a>
 
         <a id="funpayBtn" href="{{ funpay_url or '#' }}" target="_blank" rel="noopener"
-           class="glow-btn block w-full px-6 py-4 rounded-2xl bg-neutral-800 border border-white/10 font-bold text-lg transition-all flex items-center justify-center gap-2 hover:bg-neutral-700 {% if not funpay_url %}hidden{% endif %}">
-          <i data-lucide="shopping-cart" class="w-5 h-5"></i>
+           class="btn btn-outline full {% if not funpay_url %}hidden{% endif %}">
+          <i data-lucide="shopping-cart" class="w-4 h-4"></i>
           <span id="funpayBtnText">Оплата через FunPay</span>
         </a>
       </div>
 
-      <div class="text-sm text-neutral-400 mt-6">
-        <a href="{{ url_for('index') }}#pricing" class="text-purple-400 font-semibold hover:text-purple-300">&larr; Назад к тарифам</a>
+      <div class="text-sm text-neutral-400 mt-5">
+        <a href="{{ url_for('index') }}#pricing" class="text-purple-400 font-medium hover:text-purple-300">&larr; Назад к тарифам</a>
       </div>
     </div>
   </div>
@@ -86,7 +80,7 @@
 
   function setMsg(text, ok) {
     msg.textContent = text || '';
-    msg.className = 'text-sm mt-2 ' + (ok ? 'text-emerald-400' : 'text-red-400');
+    msg.className = 'text-sm mt-2 ' + (ok ? 'text-green-400' : 'text-red-400');
   }
 
   function resetPromo() {
