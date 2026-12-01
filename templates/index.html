@@ -137,19 +137,278 @@
 <section id="showcase" class="section">
   <div class="section-head center reveal">
     <span class="section-tag">Интерфейс</span>
-    <h2>Меню визуалов</h2>
-    <p class="section-sub">Всё собрано в одном окне. Никаких команд в чат, только понятный UI.</p>
+    <h2>ClickGUI</h2>
+    <p class="section-sub">Интерактивное меню: переключай вкладки, ищи модули и примеряй косметику прямо на сайте.</p>
   </div>
-  <div class="showcase-shot reveal">
-    <img src="{{ url_for('static', filename='img/menu.png') }}"
-         alt="Полное меню Dark Visuals" loading="lazy">
-  </div>
-  <div class="module-chips reveal">
-    <span>HUD</span><span>NoRender</span><span>Fullbright</span><span>Crosshair</span>
-    <span>ViewModel</span><span>TargetEsp</span><span>CustomHitBox</span><span>ChinaHat</span>
-    <span>JumpCircle</span><span>Snow</span><span>Aspect Ratio</span><span>UI</span>
+
+  <div class="cgui reveal" id="dvClickGui">
+    <div class="cgui-header">
+      <div class="cgui-brand">
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <path d="M4 13L20 4L14 20L11 13L4 13Z"/>
+        </svg>
+        <span>Dark Visuals</span>
+      </div>
+
+      <div class="cgui-tabs" role="tablist">
+        <button type="button" class="cgui-tab" data-cat="visuals"><i data-lucide="eye"></i> Visuals</button>
+        <button type="button" class="cgui-tab" data-cat="utility"><i data-lucide="sliders-horizontal"></i> Utility</button>
+        <button type="button" class="cgui-tab" data-cat="configs"><i data-lucide="layers"></i> Configs</button>
+        <button type="button" class="cgui-tab" data-cat="markers"><i data-lucide="map-pin"></i> Markers</button>
+        <button type="button" class="cgui-tab" data-cat="themes"><i data-lucide="droplet"></i> Themes</button>
+        <button type="button" class="cgui-tab active" data-cat="cosmetics"><i data-lucide="glasses"></i> Cosmetics</button>
+      </div>
+
+      <div class="cgui-tools">
+        <button type="button" class="cgui-icon-btn" id="cguiThemeCycle" title="Сменить тему"><i data-lucide="sun-moon"></i></button>
+        <button type="button" class="cgui-icon-btn" id="cguiReset" title="Сбросить"><i data-lucide="log-out"></i></button>
+      </div>
+    </div>
+
+    <div class="cgui-search-wrap">
+      <i data-lucide="search" class="cgui-search-icon"></i>
+      <input type="text" class="cgui-search" id="cguiSearch" placeholder="Поиск функций" autocomplete="off">
+    </div>
+
+    <div class="cgui-body" id="cguiBody"></div>
+
+    <div class="cgui-footer">
+      <span id="cguiCount">Всего: 1</span>
+      <span class="cgui-keys">
+        <kbd>Shift справа</kbd> или <kbd>Esc</kbd>
+      </span>
+    </div>
   </div>
 </section>
+
+<script>
+(function () {
+  var root = document.getElementById('dvClickGui');
+  var bodyEl = document.getElementById('cguiBody');
+  var searchEl = document.getElementById('cguiSearch');
+  var countEl = document.getElementById('cguiCount');
+  var tabs = root ? root.querySelectorAll('.cgui-tab') : [];
+  if (!root || !bodyEl) return;
+
+  var activeCat = 'cosmetics';
+  var glassesOn = true;
+  var activeTheme = 'purple';
+
+  var themes = {
+    purple: { name: 'Dark Visuals', accent: '#8b5cf6', bg: 'rgba(139, 92, 246, 0.18)', border: 'rgba(139, 92, 246, 0.35)' },
+    blue:   { name: 'Cobalt',       accent: '#3b82f6', bg: 'rgba(59, 130, 246, 0.18)', border: 'rgba(59, 130, 246, 0.35)' },
+    mono:   { name: 'Monochrome',   accent: '#e4e4e7', bg: 'rgba(255, 255, 255, 0.12)', border: 'rgba(255, 255, 255, 0.25)' }
+  };
+
+  var data = {
+    visuals: [
+      { id: 'chinahat', name: 'ChinaHat', desc: 'Конусная шляпа над головой игрока в третьем лице.', on: true },
+      { id: 'jumpcircle', name: 'JumpCircle', desc: 'Анимированный круг под ногами при прыжке.', on: true },
+      { id: 'targetesp', name: 'TargetEsp', desc: 'Подсветка текущей цели в PvP.', on: false },
+      { id: 'fullbright', name: 'Fullbright', desc: 'Максимальная яркость в пещерах и ночью.', on: true },
+      { id: 'viewmodel', name: 'ViewModel', desc: 'Настройка положения и размера предметов в руке.', on: false },
+      { id: 'snow', name: 'Snow', desc: 'Мягкий снег вокруг персонажа.', on: false }
+    ],
+    utility: [
+      { id: 'norender', name: 'NoRender', desc: 'Убирает лишние частицы, огонь и тряску камеры.', on: true },
+      { id: 'customhitbox', name: 'CustomHitBox', desc: 'Кастомный цвет и толщина хитбоксов.', on: true },
+      { id: 'aspect', name: 'Aspect Ratio', desc: 'Изменение соотношения сторон экрана.', on: false },
+      { id: 'hud', name: 'HUD', desc: 'Компактный оверлей с FPS, пингом и координатами.', on: true }
+    ],
+    configs: [
+      { id: 'cfg_pvp', name: 'PvP Legit', desc: 'Сбалансированный набор визуалов для дуэлей.', on: true },
+      { id: 'cfg_fps', name: 'FPS Boost', desc: 'Минимум эффектов для максимальной плавности.', on: false },
+      { id: 'cfg_crystal', name: 'Crystal', desc: 'Настройка под кристальное PvP 1.21.4.', on: false }
+    ],
+    markers: [
+      { id: 'death', name: 'DeathCoords', desc: 'Метка последнего места смерти.', on: true },
+      { id: 'waypoints', name: 'Waypoints', desc: 'Пользовательские точки на карте.', on: false }
+    ]
+  };
+
+  function applyTheme(key) {
+    activeTheme = key;
+    var t = themes[key] || themes.purple;
+    root.style.setProperty('--cgui-accent', t.accent);
+    root.style.setProperty('--cgui-accent-bg', t.bg);
+    root.style.setProperty('--cgui-accent-border', t.border);
+  }
+
+  function renderSkinSvg(withGlasses) {
+    return (
+      '<svg width="132" height="196" viewBox="0 0 66 98" fill="none" xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges">' +
+        '<!-- Hair -->' +
+        '<rect x="20" y="6" width="26" height="8" fill="#e5c158"/>' +
+        '<rect x="18" y="10" width="4" height="14" fill="#d4ab42"/>' +
+        '<rect x="44" y="10" width="4" height="14" fill="#d4ab42"/>' +
+        '<!-- Face -->' +
+        '<rect x="22" y="14" width="22" height="18" fill="#f0c49a"/>' +
+        '<rect x="25" y="21" width="4" height="3" fill="#2c221e"/>' +
+        '<rect x="37" y="21" width="4" height="3" fill="#2c221e"/>' +
+        '<rect x="29" y="28" width="8" height="2" fill="#c98e6b"/>' +
+        (withGlasses
+          ? '<!-- 3D Glasses -->' +
+            '<rect x="21" y="19" width="11" height="7" fill="#18181b"/>' +
+            '<rect x="34" y="19" width="11" height="7" fill="#18181b"/>' +
+            '<rect x="32" y="21" width="2" height="2" fill="#18181b"/>' +
+            '<rect x="23" y="21" width="7" height="3" fill="#8b5cf6"/>' +
+            '<rect x="36" y="21" width="7" height="3" fill="#8b5cf6"/>' +
+            '<rect x="24" y="21" width="2" height="1" fill="#c4b5fd"/>' +
+            '<rect x="37" y="21" width="2" height="1" fill="#c4b5fd"/>'
+          : '') +
+        '<!-- Torso (jacket) -->' +
+        '<rect x="20" y="34" width="26" height="30" fill="#1f162d"/>' +
+        '<rect x="20" y="34" width="5" height="30" fill="#581c87"/>' +
+        '<rect x="41" y="34" width="5" height="30" fill="#581c87"/>' +
+        '<rect x="29" y="34" width="8" height="30" fill="#3b0764"/>' +
+        '<!-- Arms -->' +
+        '<rect x="11" y="34" width="9" height="26" fill="#271b38"/>' +
+        '<rect x="46" y="34" width="9" height="26" fill="#271b38"/>' +
+        '<rect x="11" y="60" width="9" height="6" fill="#f0c49a"/>' +
+        '<rect x="46" y="60" width="9" height="6" fill="#f0c49a"/>' +
+        '<!-- Legs -->' +
+        '<rect x="20" y="64" width="12" height="26" fill="#14111c"/>' +
+        '<rect x="34" y="64" width="12" height="26" fill="#14111c"/>' +
+        '<rect x="20" y="90" width="12" height="4" fill="#d4d4d8"/>' +
+        '<rect x="34" y="90" width="12" height="4" fill="#d4d4d8"/>' +
+      '</svg>'
+    );
+  }
+
+  function render() {
+    var q = (searchEl.value || '').trim().toLowerCase();
+
+    if (activeCat === 'cosmetics') {
+      var show = !q || '3d-очки очки cosmetics'.indexOf(q) !== -1;
+      if (!show) {
+        bodyEl.innerHTML = '<div class="text-sm text-neutral-400 py-10 text-center">Ничего не найдено</div>';
+        countEl.textContent = 'Всего: 0';
+        return;
+      }
+      bodyEl.innerHTML =
+        '<div class="cgui-cosmetics">' +
+          '<div class="cgui-cos-card">' +
+            '<div>' +
+              '<div class="cgui-cos-icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 12h2l2-3h4l2 3h0l2-3h4l2 3h2"/><rect x="4" y="10" width="6" height="5" rx="1"/><rect x="14" y="10" width="6" height="5" rx="1"/></svg></div>' +
+              '<h3 class="cgui-cos-title">3D-очки</h3>' +
+              '<ul class="cgui-cos-list">' +
+                '<li>Тёмная объёмная оправа</li>' +
+                '<li>Фиолетовые линзы с бликом</li>' +
+                '<li>Видны на твоём игроке в третьем лице</li>' +
+                '<li>Предпросмотр показывает примерку</li>' +
+              '</ul>' +
+            '</div>' +
+            '<button type="button" class="cgui-cos-btn" id="cguiGlassesBtn">' +
+              (glassesOn ? '✓ Снять очки' : 'Надеть очки') +
+            '</button>' +
+          '</div>' +
+          '<div class="cgui-preview-card">' +
+            '<div class="cgui-preview-label">Предпросмотр на твоём скине</div>' +
+            '<div class="cgui-skin-stage">' + renderSkinSvg(glassesOn) + '</div>' +
+          '</div>' +
+        '</div>';
+      countEl.textContent = 'Всего: 1';
+      var gBtn = document.getElementById('cguiGlassesBtn');
+      if (gBtn) {
+        gBtn.addEventListener('click', function () {
+          glassesOn = !glassesOn;
+          render();
+        });
+      }
+      return;
+    }
+
+    if (activeCat === 'themes') {
+      var keys = Object.keys(themes).filter(function (k) {
+        return !q || themes[k].name.toLowerCase().indexOf(q) !== -1;
+      });
+      countEl.textContent = 'Всего: ' + keys.length;
+      bodyEl.innerHTML = '<div class="cgui-grid">' + keys.map(function (k) {
+        var t = themes[k];
+        var isOn = activeTheme === k;
+        return (
+          '<div class="cgui-mod' + (isOn ? ' enabled' : '') + '" data-theme="' + k + '">' +
+            '<div class="cgui-mod-top">' +
+              '<span class="cgui-mod-name">' + t.name + '</span>' +
+              '<span class="cgui-switch"></span>' +
+            '</div>' +
+            '<p class="cgui-mod-desc">Цветовая схема интерфейса и акцентов.</p>' +
+          '</div>'
+        );
+      }).join('') + '</div>';
+      bodyEl.querySelectorAll('[data-theme]').forEach(function (card) {
+        card.addEventListener('click', function () {
+          applyTheme(card.getAttribute('data-theme'));
+          render();
+        });
+      });
+      return;
+    }
+
+    var list = (data[activeCat] || []).filter(function (m) {
+      return !q || m.name.toLowerCase().indexOf(q) !== -1 || m.desc.toLowerCase().indexOf(q) !== -1;
+    });
+    countEl.textContent = 'Всего: ' + list.length;
+    if (!list.length) {
+      bodyEl.innerHTML = '<div class="text-sm text-neutral-400 py-10 text-center">Ничего не найдено</div>';
+      return;
+    }
+    bodyEl.innerHTML = '<div class="cgui-grid">' + list.map(function (m) {
+      return (
+        '<div class="cgui-mod' + (m.on ? ' enabled' : '') + '" data-mod="' + m.id + '">' +
+          '<div class="cgui-mod-top">' +
+            '<span class="cgui-mod-name">' + m.name + '</span>' +
+            '<span class="cgui-switch"></span>' +
+          '</div>' +
+          '<p class="cgui-mod-desc">' + m.desc + '</p>' +
+        '</div>'
+      );
+    }).join('') + '</div>';
+    bodyEl.querySelectorAll('[data-mod]').forEach(function (card) {
+      card.addEventListener('click', function () {
+        var id = card.getAttribute('data-mod');
+        (data[activeCat] || []).forEach(function (m) {
+          if (m.id === id) m.on = !m.on;
+        });
+        render();
+      });
+    });
+  }
+
+  tabs.forEach(function (tab) {
+    tab.addEventListener('click', function () {
+      tabs.forEach(function (t) { t.classList.remove('active'); });
+      tab.classList.add('active');
+      activeCat = tab.getAttribute('data-cat');
+      render();
+    });
+  });
+
+  searchEl.addEventListener('input', render);
+
+  var themeBtn = document.getElementById('cguiThemeCycle');
+  if (themeBtn) {
+    var order = ['purple', 'blue', 'mono'];
+    themeBtn.addEventListener('click', function () {
+      var next = order[(order.indexOf(activeTheme) + 1) % order.length];
+      applyTheme(next);
+      render();
+    });
+  }
+
+  var resetBtn = document.getElementById('cguiReset');
+  if (resetBtn) {
+    resetBtn.addEventListener('click', function () {
+      searchEl.value = '';
+      glassesOn = true;
+      applyTheme('purple');
+      render();
+    });
+  }
+
+  render();
+})();
+</script>
 
 <section id="pricing" class="section">
   <div class="section-head center reveal">
