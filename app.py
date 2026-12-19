@@ -12,6 +12,7 @@ import traceback
 import requests
 from werkzeug.utils import secure_filename
 from datetime import datetime, timedelta, timezone
+from urllib.parse import urlsplit
 import psycopg2
 from psycopg2.extras import RealDictCursor
 from itsdangerous import URLSafeTimedSerializer, BadSignature, SignatureExpired
@@ -1324,6 +1325,24 @@ def launcher_login():
 
 
 
+def _iridium_url():
+    # Prefer the documented Vercel name. Older deployments also use
+    # DARKIRIDIUMENC or DAKRIDIUMENC, sometimes in lowercase.
+    for name in ("DARKIRIDIUM_ENC", "DARKIRIDIUMENC", "DAKRIDIUM_ENC", "DAKRIDIUMENC"):
+        for key in (name, name.lower()):
+            value = os.environ.get(key, "").strip()
+            if not value:
+                continue
+            try:
+                url = urlsplit(value)
+                if url.scheme == "https" and url.hostname and not any(c.isspace() for c in value):
+                    return value
+            except ValueError:
+                pass
+            return ""
+    return ""
+
+
 @app.route("/api/mod-key", methods=["POST"])
 def get_mod_key():
     data = request.get_json(force=True, silent=True) or {}
@@ -1350,10 +1369,20 @@ def get_mod_key():
     if not is_valid:
         return jsonify({"error": err_msg}), 403
 
+    edition = data.get("edition", "classic")
+    if edition not in ("classic", "iridium"):
+        return jsonify({"error": "Неизвестная версия"}), 400
+    mod_url = MOD_FILE_URL
+    if edition == "iridium":
+        mod_url = _iridium_url()
+        if not mod_url:
+            return jsonify({"error": "Для Dark Iridium не настроена HTTPS-ссылка на .enc"}), 503
+
     return jsonify({
+        "edition": edition,
         "KeyBase64": MOD_AES_KEY_BASE64,
         "IvBase64": MOD_AES_IV_BASE64,
-        "ModUrl": MOD_FILE_URL,
+        "ModUrl": mod_url,
         "SessionTtlSeconds": SESSION_TTL_SECONDS
     }), 200
 
@@ -1402,7 +1431,16 @@ def download_mod_file():
 @app.route("/healthz")
 def healthz():
     # Лёгкий эндпоинт без обращения к БД — для UptimeRobot / проверок.
-    return "ok", 200, {"Cache-Control": "no-store"}
+    editions = []
+    if MOD_AES_KEY_BASE64 and MOD_AES_IV_BASE64:
+        if MOD_FILE_URL:
+            editions.append("classic")
+        if _iridium_url():
+            editions.append("iridium")
+    return "ok", 200, {
+        "Cache-Control": "no-store",
+        "X-Launcher-Editions": ", ".join(editions) or "none",
+    }
 
 
 @app.route("/api/verify", methods=["POST"])
